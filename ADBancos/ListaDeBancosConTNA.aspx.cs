@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Data;
 using System.Web.UI;
 using System.Web.UI.WebControls;
@@ -11,7 +12,7 @@ namespace ADBancos {
             }
         }
 
-        private void cargarTNAPorDefecto() {
+        private DataTable obtenerCabecera() {
             // 1. Crear la estructura del DataTable dinámico
             DataTable dt = new DataTable();
             dt.Columns.Add("Banco", typeof(string));
@@ -28,6 +29,12 @@ namespace ADBancos {
                 }
             }
 
+            return dt;
+        }
+
+
+        private void cargarTNAPorDefecto() {
+            DataTable dt = obtenerCabecera();
             // 3. Agregar filas de ejemplo con TNA estimados
             dt.Rows.Add("Banco Provincia", "17", "17", "18", "45", "42", "40", "110", "95", "80");
             dt.Rows.Add("Banco Nación", "21", "21", "22", "47", "44", "41", "133", "110", "85");
@@ -118,26 +125,53 @@ namespace ADBancos {
             // 2. Validar el importe ingresado
             String msgDeErrores = String.Empty;
             if (string.IsNullOrEmpty(strCapitalAInvertir)) { msgDeErrores += "\n * Por favor complete el importe a invertir"; }
-
             if (!Common.esUnNroValidoMayorACero(strCapitalAInvertir)) { msgDeErrores += "\n * El importe a invertir debe ser número positivo"; }
             if (!Common.esUnNroValido(strCapitalAInvertir)) { msgDeErrores += "\n * El importe a invertir debe ser un número válido"; }
-
             if (!string.IsNullOrEmpty(msgDeErrores)) {
                 Common.mostrarMensajeEnAlerta("Errores:" + msgDeErrores, this);
                 return;
             }
             // 3. Obtener el TNA de la tabla gvBancosTNA y calcular las ganancias para cada banco y período
+            float capitalAInvertir = float.Parse(strCapitalAInvertir);
+
             String bancoConMayorGanancia = String.Empty;
-            DataTable dt = new DataTable();
+            float mayorGananciaTotal = 0.0f;
+            DataTable dtGanancias = obtenerCabecera();
+            DataTable dtBancosTNA = (DataTable)Session["sesionConDatosBancoTNA"];
+            foreach (DataRow dr in dtBancosTNA.Rows) {
+                String nombreBancoActual = dr["Banco"].ToString(); ;
+                if (String.IsNullOrEmpty(bancoConMayorGanancia)) {
+                    bancoConMayorGanancia = nombreBancoActual;
+                }
+                float gananciaEsteBanco = 0.0f;
 
+                List<float> gananciaPeriodoLista = new List<float>();
+                foreach (DataColumn col in dtBancosTNA.Columns) {
+                    if (col.ColumnName != "Banco") {
+                        float porcentajeTNA = float.Parse(dr[col.ColumnName].ToString());
+                        // Calcular la ganancia para este período
+                        float gananciaPeriodo = capitalAInvertir * (porcentajeTNA / 100);
+                        gananciaEsteBanco += gananciaPeriodo;
+                        gananciaPeriodoLista.Add(gananciaPeriodo);
+                    }
+                }
+                string gananciasComoTexto = String.Join(", ", gananciaPeriodoLista);
 
+                // Agregar los valores directamente como elementos de la fila (sin crear una lista auxiliar)
+                dtGanancias.Rows.Add(nombreBancoActual, gananciasComoTexto);
+
+                if (gananciaEsteBanco > mayorGananciaTotal) {
+                    mayorGananciaTotal = gananciaEsteBanco;
+                    bancoConMayorGanancia = nombreBancoActual;
+                }
+            }
             // 4. Guardar en un DataTable
 
             // 5. Hacer visible la grilla de ganancias y enlazarla con los datos calculados
-            lblResultado.Text = $"Conviene invertir en el Banco {bancoConMayorGanancia} por tener mejores resultados para un capital de ${strCapitalAInvertir}";
+            lblResultado.Text = $"Conviene invertir en el {bancoConMayorGanancia} por tener mejores resultados para un capital de ${strCapitalAInvertir} con una ganancia total de {mayorGananciaTotal}";
             lblResultado.Visible = true;
             gvGanancias.Visible = true;
-            gvGanancias.DataSource = dt;
+            gvGanancias.DataSource = dtGanancias;
             gvGanancias.DataBind();
         }
     }
