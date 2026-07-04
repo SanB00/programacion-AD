@@ -72,6 +72,7 @@ namespace ADBancos {
                 }
             }
 
+            String msgDeErrores = String.Empty;
             if (rowToUpdate != null) {
                 // Start at cell 1 (Cell 0 contains the Action Edit link button)
                 // Skip Cell 1 if "Banco" isn't meant to be renamed
@@ -79,12 +80,32 @@ namespace ADBancos {
                     string columnName = dt.Columns[i - 1].ColumnName; // Adjust index mapping for DataTable
 
                     if (row.Cells[i].Controls.Count > 0 && row.Cells[i].Controls[0] is TextBox) {
-                        TextBox txtValue = (TextBox)row.Cells[i].Controls[0];
-                        rowToUpdate[columnName] = txtValue.Text;
+                        TextBox txtValorPorcentaje = (TextBox)row.Cells[i].Controls[0];
+                        // Validar que el valor ingresado sea un número válido entre 1 y 100
+
+                        String strValorPorcentaje = Common.eliminarEspaciosDelTexto(txtValorPorcentaje.Text);
+                        // 2. Validar el importe ingresado
+                        if (string.IsNullOrEmpty(strValorPorcentaje)) { msgDeErrores += "\n * Por favor complete el todas los valores de porcentajes de TNA"; }
+                        if (!Common.esUnNroValidoMayorACero(strValorPorcentaje)) { msgDeErrores += "\n * El porcentajes de TNA a invertir debe ser mayor a cero"; }
+                        //Convertir a decimal para validar el rango de 1 a 100
+                        float valorPorcentaje = float.Parse(strValorPorcentaje);
+                        if (valorPorcentaje < 1 || valorPorcentaje > 1000) {
+                            msgDeErrores += "\n * El valor del porcentaje debe estar entre 1 y 100";
+                        }
+
+                        if (!string.IsNullOrEmpty(msgDeErrores)) {
+                            Common.mostrarMensajeEnAlerta("Errores:" + msgDeErrores, this);
+                            return;
+                        }
+                        rowToUpdate[columnName] = strValorPorcentaje;
                     }
+
                 }
             }
-
+            if (!string.IsNullOrEmpty(msgDeErrores)) {
+                Common.mostrarMensajeEnAlerta("Errores:" + msgDeErrores, this);
+                return;
+            }
             // Close editing view and re-render updated data
             gvBancosTNA.EditIndex = -1;
             Session["sesionConDatosBancoTNA"] = dt;
@@ -97,7 +118,9 @@ namespace ADBancos {
             // 2. Validar el importe ingresado
             String msgDeErrores = String.Empty;
             if (string.IsNullOrEmpty(strCapitalAInvertir)) { msgDeErrores += "\n * Por favor complete el importe a invertir"; }
-            //if (!Common.esUn) { msgDeErrores += "\n * El importe a invertir debe ser número positivo"; }
+
+            if (!Common.esUnNroValidoMayorACero(strCapitalAInvertir)) { msgDeErrores += "\n * El importe a invertir debe ser número positivo"; }
+            if (!Common.esUnNroValido(strCapitalAInvertir)) { msgDeErrores += "\n * El importe a invertir debe ser un número válido"; }
 
             if (!string.IsNullOrEmpty(msgDeErrores)) {
                 Common.mostrarMensajeEnAlerta("Errores:" + msgDeErrores, this);

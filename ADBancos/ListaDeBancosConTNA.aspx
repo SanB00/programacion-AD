@@ -31,7 +31,9 @@
             <br />
             <h1>GANANCIAS</h1>
             <br />
-            <asp:Label ID="lblResultado" runat="server" Text=""></asp:Label>
+            <h3>
+                <asp:Label ID="lblResultado" runat="server" Text=""></asp:Label>
+            </h3>
             <asp:GridView ID="gvGanancias" runat="server"
                 AutoGenerateColumns="true"
                 Visible="false"
