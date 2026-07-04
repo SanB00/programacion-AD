@@ -9,7 +9,14 @@
 <body>
     <form id="form1" runat="server">
         <div>
-            <asp:GridView ID="gvBancosTNA" runat="server" AutoGenerateColumns="true" CssClass="table-style">
+            <asp:GridView ID="gvBancosTNA" runat="server"
+                AutoGenerateColumns="true" 
+                AutoGenerateEditButton="true"
+                DataKeyNames="Banco"
+                OnRowEditing="gvBancosTNA_RowEditing" 
+                OnRowCancelingEdit="gvBancosTNA_RowCancelingEdit" 
+                OnRowUpdating="gvBancosTNA_RowUpdating"
+                CssClass="table-style">
             </asp:GridView>
 
         </div>
