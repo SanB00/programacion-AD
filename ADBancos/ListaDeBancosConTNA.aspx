@@ -9,6 +9,10 @@
 <body>
     <form id="form1" runat="server">
         <div>
+            <h3>Análisis de Datos 2026 - Burgos Santiago</h3>
+            <hr />
+        </div>
+        <div>
             <h1>Capital a Invertir</h1>
             <asp:TextBox ID="txtCapitalAInvertir" runat="server" placeholder="Ingrese el capital a invertir. Ejemplo: 500" Font-Bold="True" Font-Size="Medium" Height="31px" Width="334px"></asp:TextBox>
 

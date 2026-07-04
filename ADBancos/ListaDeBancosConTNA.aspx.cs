@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.Data;
 using System.Web.UI;
 using System.Web.UI.WebControls;
@@ -31,7 +30,6 @@ namespace ADBancos {
 
             return dt;
         }
-
 
         private void cargarTNAPorDefecto() {
             DataTable dt = obtenerCabecera();
