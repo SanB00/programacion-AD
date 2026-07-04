@@ -9,16 +9,34 @@
 <body>
     <form id="form1" runat="server">
         <div>
+            <h1>Capital a Invertir</h1>
+            <asp:TextBox ID="txtCapitalAInvertir" runat="server" placeholder="Ingrese el capital a invertir. Ejemplo: 500" Font-Bold="True" Font-Size="Medium" Height="31px" Width="334px"></asp:TextBox>
+
+            <br />
+            <asp:Button ID="btnCalcularGanancias" runat="server" Height="28px" OnClick="btnCalcularGanancias_Click" Text="Calcular Ganancias" Width="342px" />
+
+            <br />
+            <br />
+            <h2>Lista de Bancos con TNA</h2>
             <asp:GridView ID="gvBancosTNA" runat="server"
-                AutoGenerateColumns="true" 
+                AutoGenerateColumns="true"
                 AutoGenerateEditButton="true"
                 DataKeyNames="Banco"
-                OnRowEditing="gvBancosTNA_RowEditing" 
-                OnRowCancelingEdit="gvBancosTNA_RowCancelingEdit" 
+                OnRowEditing="gvBancosTNA_RowEditing"
+                OnRowCancelingEdit="gvBancosTNA_RowCancelingEdit"
                 OnRowUpdating="gvBancosTNA_RowUpdating"
                 CssClass="table-style">
             </asp:GridView>
 
+            <br />
+            <h1>GANANCIAS</h1>
+            <br />
+            <asp:Label ID="lblResultado" runat="server" Text=""></asp:Label>
+            <asp:GridView ID="gvGanancias" runat="server"
+                AutoGenerateColumns="true"
+                Visible="false"
+                CssClass="table-style">
+            </asp:GridView>
         </div>
     </form>
 </body>

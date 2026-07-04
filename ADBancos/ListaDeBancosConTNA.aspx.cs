@@ -24,23 +24,23 @@ namespace ADBancos {
                 int year = currentYear - i;
                 foreach (string period in periods) {
                     // Esto creará columnas como "2026 30d", "2026 90d", etc.
-                    dt.Columns.Add($"{year} ({period})", typeof(string));
+                    dt.Columns.Add($"{year} \n({period}) %", typeof(string));
                 }
             }
 
             // 3. Agregar filas de ejemplo con TNA estimados
-            dt.Rows.Add("Banco Provincia", "17%", "17%", "18%", "45%", "42%", "40%", "110%", "95%", "80%");
-            dt.Rows.Add("Banco Nación", "21%", "21%", "22%", "47%", "44%", "41%", "133%", "110%", "85%");
-            dt.Rows.Add("Banco Hipotecario", "18%", "18%", "19%", "42%", "39%", "38%", "115%", "100%", "80%");
+            dt.Rows.Add("Banco Provincia", "17", "17", "18", "45", "42", "40", "110", "95", "80");
+            dt.Rows.Add("Banco Nación", "21", "21", "22", "47", "44", "41", "133", "110", "85");
+            dt.Rows.Add("Banco Hipotecario", "18", "18", "19", "42", "39", "38", "115", "100", "80");
 
             // 4. Guardar Session con los TNA y enlazarlo al GridView
-            Session["seionConDatosBancoTNA"] = dt;
+            Session["sesionConDatosBancoTNA"] = dt;
             cargarGrillaBancosTNA();
 
         }
 
         private void cargarGrillaBancosTNA() {
-            gvBancosTNA.DataSource = (DataTable)Session["seionConDatosBancoTNA"]; ;
+            gvBancosTNA.DataSource = (DataTable)Session["sesionConDatosBancoTNA"]; ;
             gvBancosTNA.DataBind();
         }
 
@@ -59,14 +59,14 @@ namespace ADBancos {
         // Activated when clicking "Update" to persist data
         protected void gvBancosTNA_RowUpdating(object sender, GridViewUpdateEventArgs e) {
             GridViewRow row = gvBancosTNA.Rows[e.RowIndex];
-            DataTable dt = (DataTable)Session["seionConDatosBancoTNA"];
+            DataTable dt = (DataTable)Session["sesionConDatosBancoTNA"];
 
             // The primary key (Banco) helps locate the correct row
-            string bankName = gvBancosTNA.DataKeys[e.RowIndex].Value.ToString();
+            string nombreDelBanco = gvBancosTNA.DataKeys[e.RowIndex].Value.ToString();
             DataRow rowToUpdate = null;
 
             foreach (DataRow dr in dt.Rows) {
-                if (dr["Banco"].ToString() == bankName) {
+                if (dr["Banco"].ToString() == nombreDelBanco) {
                     rowToUpdate = dr;
                     break;
                 }
@@ -87,8 +87,35 @@ namespace ADBancos {
 
             // Close editing view and re-render updated data
             gvBancosTNA.EditIndex = -1;
-            Session["seionConDatosBancoTNA"] = dt;
+            Session["sesionConDatosBancoTNA"] = dt;
             cargarGrillaBancosTNA();
+        }
+
+        protected void btnCalcularGanancias_Click(object sender, EventArgs e) {
+            // 1. Obtener el importe a invertir
+            String strCapitalAInvertir = Common.eliminarEspaciosDelTexto(txtCapitalAInvertir.Text);
+            // 2. Validar el importe ingresado
+            String msgDeErrores = String.Empty;
+            if (string.IsNullOrEmpty(strCapitalAInvertir)) { msgDeErrores += "\n * Por favor complete el importe a invertir"; }
+            //if (!Common.esUn) { msgDeErrores += "\n * El importe a invertir debe ser número positivo"; }
+
+            if (!string.IsNullOrEmpty(msgDeErrores)) {
+                Common.mostrarMensajeEnAlerta("Errores:" + msgDeErrores, this);
+                return;
+            }
+            // 3. Obtener el TNA de la tabla gvBancosTNA y calcular las ganancias para cada banco y período
+            String bancoConMayorGanancia = String.Empty;
+            DataTable dt = new DataTable();
+
+
+            // 4. Guardar en un DataTable
+
+            // 5. Hacer visible la grilla de ganancias y enlazarla con los datos calculados
+            lblResultado.Text = $"Conviene invertir en el Banco {bancoConMayorGanancia} por tener mejores resultados para un capital de ${strCapitalAInvertir}";
+            lblResultado.Visible = true;
+            gvGanancias.Visible = true;
+            gvGanancias.DataSource = dt;
+            gvGanancias.DataBind();
         }
     }
 }
