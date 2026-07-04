@@ -138,33 +138,42 @@ namespace ADBancos {
             float mayorGananciaTotal = 0.0f;
             DataTable dtGanancias = obtenerCabecera();
             DataTable dtBancosTNA = (DataTable)Session["sesionConDatosBancoTNA"];
+
             foreach (DataRow dr in dtBancosTNA.Rows) {
-                String nombreBancoActual = dr["Banco"].ToString(); ;
+                String nombreBancoActual = dr["Banco"].ToString();
                 if (String.IsNullOrEmpty(bancoConMayorGanancia)) {
                     bancoConMayorGanancia = nombreBancoActual;
                 }
                 float gananciaEsteBanco = 0.0f;
 
-                List<float> gananciaPeriodoLista = new List<float>();
+                // SIMPLIFICACIÓN: Creamos una fila vacía con la estructura de dtGanancias
+                DataRow nuevaFila = dtGanancias.NewRow();
+                nuevaFila["Banco"] = nombreBancoActual; // Asignamos el nombre del banco
+
                 foreach (DataColumn col in dtBancosTNA.Columns) {
                     if (col.ColumnName != "Banco") {
-                        float porcentajeTNA = float.Parse(dr[col.ColumnName].ToString());
+                        // Limpiamos el % por si viene con formato de texto
+                        string valorTNA = dr[col.ColumnName].ToString().Replace("%", "").Trim();
+                        float porcentajeTNA = string.IsNullOrEmpty(valorTNA) ? 0.0f : float.Parse(valorTNA);
+
                         // Calcular la ganancia para este período
                         float gananciaPeriodo = capitalAInvertir * (porcentajeTNA / 100);
                         gananciaEsteBanco += gananciaPeriodo;
-                        gananciaPeriodoLista.Add(gananciaPeriodo);
+
+                        // SIMPLIFICACIÓN: Guardamos directamente en la celda correspondiente de la nueva fila
+                        nuevaFila[col.ColumnName] = gananciaPeriodo;
                     }
                 }
-                string gananciasComoTexto = String.Join(", ", gananciaPeriodoLista);
 
-                // Agregar los valores directamente como elementos de la fila (sin crear una lista auxiliar)
-                dtGanancias.Rows.Add(nombreBancoActual, gananciasComoTexto);
+                // Agregamos la fila ya armada con todas sus celdas individuales al DataTable
+                dtGanancias.Rows.Add(nuevaFila);
 
                 if (gananciaEsteBanco > mayorGananciaTotal) {
                     mayorGananciaTotal = gananciaEsteBanco;
                     bancoConMayorGanancia = nombreBancoActual;
                 }
             }
+
             // 4. Guardar en un DataTable
 
             // 5. Hacer visible la grilla de ganancias y enlazarla con los datos calculados
